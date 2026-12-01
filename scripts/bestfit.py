@@ -32,7 +32,7 @@ import pandas as pd
 from common import CFG, DATA, STORE, TODAY, dump_json, log
 
 LEADS = [0, 3, 5, 7, 10, 14, 21]
-FORMAT = 2   # bump when the results layout changes; older saved results are recomputed right away
+FORMAT = 3   # bump when the results layout changes; older saved results are recomputed right away
 SUMMED = ("fire_", "imsr_sw_acres_growth")
 SKIP = ("fems_stations_reporting", "psa_reporting")
 
@@ -166,6 +166,8 @@ def search(df, scope):
 
 SIZES = (1, 2, 3)
 CAND_PER_LEAD = 10   # strongest distinct values tried in pairs / trios at each lead
+MIN_GAIN = 0.01      # an added value must raise the left-out-year match by at least this much...
+MIN_SHARE = 0.10     # ...and carry at least this share of the score, or it isn't really helping
 LEADS_TRIED = 3      # the leads where single values did best
 
 
@@ -189,7 +191,7 @@ def best_by_size(df, F, rows, pmask, years):
             lead_rank.append(e["lead"])
         if len(lead_rank) >= LEADS_TRIED:
             break
-    best = {}
+    tried = []   # (k, lead, combo, cv) for every combination tested
     for lead in lead_rank:
         cand, seen_v = [], set()
         for e in rows:
@@ -200,6 +202,7 @@ def best_by_size(df, F, rows, pmask, years):
                 break
         y_all = df["pl"].shift(-lead).to_numpy(dtype=float)
         corr = F[cand][pmask].corr().abs()
+        cvs = {}
         for k in SIZES:
             for combo in combinations(cand, k):
                 if k > 1 and any(corr.at[a, b] > 0.95 for a, b in combinations(combo, 2)):
@@ -207,8 +210,28 @@ def best_by_size(df, F, rows, pmask, years):
                 cv = _cv_spearman(F[list(combo)], y_all, pmask, years)
                 if cv is None:
                     continue
-                if str(k) not in best or abs(cv) > abs(best[str(k)]["cv_r"]):
-                    best[str(k)] = {"lead": lead, "keys": list(combo), "cv_r": round(cv, 4)}
+                cvs[frozenset(combo)] = cv
+                if k > 1:
+                    # each value must earn its place: beat every version without it by MIN_GAIN
+                    subs = [cvs.get(frozenset(c)) for c in combinations(combo, k - 1)]
+                    if any(sv is None or cv < sv + MIN_GAIN for sv in subs):
+                        continue
+                tried.append((k, lead, list(combo), cv))
+    best = {}
+    for k in SIZES:
+        prev = best.get(str(k - 1))
+        for _, lead, combo, cv in sorted((t for t in tried if t[0] == k), key=lambda t: -t[3]):
+            if k > 1 and (prev is None or cv < prev["cv_r"] + MIN_GAIN):
+                break   # must also beat the best smaller fit, or the extra value isn't worth it
+            if k > 1:   # and carry a real share of the score
+                X = F[combo]
+                y = df["pl"].shift(-lead).to_numpy(dtype=float)
+                ok = pmask & X.notna().all(axis=1).to_numpy() & ~np.isnan(y)
+                w = np.abs(_fit_full(X, y, ok)[2][1:])
+                if w.sum() == 0 or w.min() / w.sum() < MIN_SHARE:
+                    continue
+            best[str(k)] = {"lead": lead, "keys": combo, "cv_r": round(cv, 4)}
+            break
     out = {}
     for k, b in best.items():
         X = F[b["keys"]]
@@ -228,6 +251,9 @@ def best_by_size(df, F, rows, pmask, years):
                  series={"date": [d.strftime("%Y-%m-%d") for d in idx], "score": [round(float(v), 3) for v in score[ok]],
                          "pl_later": [int(v) for v in y[ok]]})
         out[k] = b
+    for k in SIZES[1:]:
+        if str(k) not in out and "1" in out:
+            out[str(k)] = {"none": True}   # no added value improved the match enough to keep
     return out
 
 
@@ -282,7 +308,7 @@ def run(codes, progress, analyze_mod):
             s = res["periods"].get("season", {}).get("best", {})
             if s:
                 log(f"Best fit {scope} (Mar-Oct, unseen years): " + "; ".join(
-                    f"{k} value{'s' if k != '1' else ''} r={v['cv_r']:.2f}" for k, v in sorted(s.items())))
+                    f"{k} value{'s' if k != '1' else ''} " + ("no gain" if v.get("none") else f"r={v['cv_r']:.2f}") for k, v in sorted(s.items())))
         except Exception as e:  # noqa: BLE001
             log(f"Best fit {scope} failed: {str(e)[:150]}")
     import shutil

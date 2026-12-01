@@ -178,6 +178,70 @@ def build(stations, psa_gj, areas, excl, bp):
     return codes
 
 
+# ---------------------------------------------------------------- history backfill progress
+def backfill_report(progress, stations, complete):
+    """Where the history backfill stands, by source and year. Saved to the 'data' branch every run
+    (so the site can show it between daily runs) and to the site's data folder."""
+    done = progress["done"]
+    ids = [str(s["station_id"]) for s in stations]
+    years = list(range(CFG["start_year"], TODAY.year + 1))
+    last_full = TODAY - dt.timedelta(days=1)
+    imsr_days = {k[5:] for k in done if k.startswith("imsr/")}
+    try:
+        imsr_days |= set(pd.read_csv(imsr.PARSED, dtype={"date": str})["date"].str[:10])
+    except Exception:  # noqa: BLE001
+        pass
+    rows, tot = [], {"nfdr": [0, 0], "wx": [0, 0], "fires": [0, 0], "imsr": [0, 0]}
+    for y in years:
+        r = {"year": y}
+        for kind in ("nfdr", "wx"):
+            n = sum(1 for sid in ids if done.get(f"{kind}/{sid}/{y}"))
+            r[kind] = round(n / len(ids), 3) if ids else 0
+            tot[kind][0] += n
+            tot[kind][1] += len(ids)
+        r["fires"] = 1 if done.get(f"fires/{y}") else 0
+        tot["fires"][0] += r["fires"]
+        tot["fires"][1] += 1
+        span = (min(dt.date(y, 12, 31), last_full) - dt.date(y, 1, 1)).days + 1
+        n = sum(1 for d in imsr_days if d[:4] == str(y))
+        r["imsr"] = round(min(n, span) / span, 3) if span > 0 else 1
+        tot["imsr"][0] += min(n, span)
+        tot["imsr"][1] += max(span, 0)
+        rows.append(r)
+    pct = {k: round(100 * a / b, 1) if b else 0 for k, (a, b) in tot.items()}
+    overall = round(sum(pct.values()) / len(pct), 1)
+    now = dt.datetime.utcnow().isoformat(timespec="minutes") + "Z"
+    hist_path = os.path.join(STORE, "backfill_history.json")
+    hist = json.load(open(hist_path)) if os.path.exists(hist_path) else []
+    hist = (hist + [{"utc": now, "mode": RUN_MODE, "overall": overall, **pct}])[-500:]
+    json.dump(hist, open(hist_path, "w"), indent=0)
+    # pace: percentage points gained per hour over the last day of runs
+    eta_hours = None
+    recent = [h for h in hist if h["utc"] >= (dt.datetime.utcnow() - dt.timedelta(hours=24)).isoformat(timespec="minutes")]
+    if not complete and len(recent) >= 2:
+        t0 = dt.datetime.fromisoformat(recent[0]["utc"].rstrip("Z"))
+        t1 = dt.datetime.fromisoformat(recent[-1]["utc"].rstrip("Z"))
+        gain, hours = recent[-1]["overall"] - recent[0]["overall"], (t1 - t0).total_seconds() / 3600
+        if gain > 0 and hours > 0:
+            eta_hours = round((100 - overall) / (gain / hours), 1)
+    rep = {"updated_utc": now, "run_mode": RUN_MODE, "run_minutes": round(minutes_used(), 1), "complete": complete,
+           "start_year": CFG["start_year"], "stations": len(ids), "overall_pct": overall, "pct": pct,
+           "eta_hours": eta_hours, "years": rows, "history": hist[-200:],
+           "limits": CFG.get("run_limits", {}).get(RUN_MODE, {})}
+    dump_json(rep, os.path.join(STORE, "backfill.json"), indent=0)
+    dump_json(rep, os.path.join(DATA, "backfill.json"), indent=0)
+    names = {"nfdr": "FEMS NFDRS", "wx": "FEMS weather", "fires": "Fire starts", "imsr": "IMSR reports"}
+    log(f"Backfill: {overall}% overall (" + ", ".join(f"{names[k]} {v}%" for k, v in pct.items()) + ")"
+        + (f"; about {eta_hours} h to go at the current pace" if eta_hours else ""))
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:   # shows on the run's Summary page in the Actions tab
+        with open(summary, "a") as f:
+            f.write(f"### History backfill: {'complete' if complete else f'{overall}% loaded'}\n\n"
+                    f"Run mode: **{RUN_MODE}**, {minutes_used():.0f} min\n\n| Source | Loaded |\n|---|---|\n"
+                    + "".join(f"| {names[k]} | {v}% |\n" for k, v in pct.items())
+                    + (f"\nAbout {eta_hours} hours to go at the current pace.\n" if eta_hours else ""))
+
+
 def main():
     progress = load_progress()
     bp = step("breakpoints", breakpoints.load)
@@ -200,6 +264,7 @@ def main():
         f"(FEMS {'done' if done_fems else 'more to go'}, fires {'done' if done_fires else 'more to go'}, "
         f"IMSR {'done' if done_imsr else 'more to go'}); {minutes_used():.1f} min so far")
     save_progress(progress)
+    step("backfill report", lambda: backfill_report(progress, stations, complete))
     if RUN_MODE == "catchup":
         hist_path = os.path.join(STORE, "run_log.json")
         hist = (json.load(open(hist_path)) if os.path.exists(hist_path) else []) + LOG
