@@ -16,7 +16,7 @@ import urllib.parse
 import numpy as np
 import pandas as pd
 
-from common import CFG, LAST_FULL_DAY, STORE, TODAY, http, log, minutes_used, save_progress
+from common import CFG, LAST_FULL_DAY, RUN_MODE, STORE, TODAY, http, limit, log, minutes_used, save_progress
 
 ENDPOINTS = {"nfdr": ["download-nfdr-daily-summary/", "download-nfdr-dailysummary/"],
              "wx": ["download-wx-daily-summary/", "download-wx-dailysummary/"]}
@@ -112,12 +112,14 @@ def update(progress, stations):
     os.makedirs(FOLDER, exist_ok=True)
     ids = [s["station_id"] for s in stations]
     name2id = {str(s.get("station_name", "")).strip().upper(): s["station_id"] for s in stations}
-    per, budget = CFG["fems"]["stations_per_request"], CFG["fems"]["max_requests_per_run"]
-    stop_at = minutes_used() + CFG["fems"]["max_minutes_per_run"]
+    per = CFG["fems"]["stations_per_request"]
+    budget = limit("fems_requests") or CFG["fems"]["max_requests_per_run"]
+    stop_at = minutes_used() + (limit("fems_minutes") or CFG["fems"]["max_minutes_per_run"])
+    catchup = RUN_MODE == "catchup"
 
-    # (a) recent days, all stations
+    # (a) recent days, all stations (daily runs only; catch-up runs only fill history)
     start = TODAY - dt.timedelta(days=CFG["fems"]["recent_days"])
-    for kind in ("nfdr", "wx"):
+    for kind in (() if catchup else ("nfdr", "wx")):
         got = 0
         nb = CFG["fems"].get("recent_batch_size", 10)
         for i in range(0, len(ids), nb):
@@ -135,10 +137,10 @@ def update(progress, stations):
         for kind in ("nfdr", "wx"):
             stale = (TODAY - dt.timedelta(days=1)).isoformat()
             todo = [s for s in ids if not (progress["done"].get(f"{kind}/{s}/{year}") and
-                                           (year < TODAY.year or progress["done"][f"{kind}/{s}/{year}"] >= stale))]
+                                           (year < TODAY.year or catchup or progress["done"][f"{kind}/{s}/{year}"] >= stale))]
             while todo:
                 if budget <= 0 or minutes_used() > stop_at:
-                    return
+                    return False
                 batch, todo = todo[:per], todo[per:]
                 try:
                     df = parse(fetch(kind, batch, dt.date(year, 1, 1), min(dt.date(year, 12, 31), TODAY)), kind, name2id)
@@ -156,6 +158,7 @@ def update(progress, stations):
                 budget -= 1
                 save_progress(progress)
                 time.sleep(1)
+    return True   # every year was reached: history is complete
 
 
 def load_long(station_ids=None):

@@ -11,7 +11,7 @@ import urllib.parse
 import numpy as np
 import pandas as pd
 
-from common import CFG, LAST_FULL_DAY, STORE, TODAY, http, log
+from common import limit, CFG, LAST_FULL_DAY, STORE, TODAY, http, log
 
 FOLDER = os.path.join(STORE, "fires")
 
@@ -52,7 +52,7 @@ def _year(year):
 
 def update(progress):
     os.makedirs(FOLDER, exist_ok=True)
-    budget = CFG["fires"]["max_years_per_run"]
+    budget = limit("fire_years") or CFG["fires"]["max_years_per_run"]
     for year in range(TODAY.year, CFG["start_year"] - 1, -1):
         key, current = f"fires/{year}", year == TODAY.year
         if (progress["done"].get(key) and not current) or (budget <= 0 and not current):
@@ -64,6 +64,7 @@ def update(progress):
             log(f"fires {year}: {len(rows)} wildfire records")
         if not current:
             budget -= 1
+    return all(progress["done"].get(f"fires/{y}") for y in range(CFG["start_year"], TODAY.year))
 
 
 def load(areas, excl):

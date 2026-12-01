@@ -30,6 +30,14 @@ def log(msg):
     LOG.append(f"{dt.datetime.utcnow():%Y-%m-%d %H:%M}Z {msg}")
 
 
+RUN_MODE = os.environ.get("RUN_MODE", "daily")   # "daily" (full update) or "catchup" (history only)
+
+
+def limit(name):
+    """Per-run fetch limit for the current run mode (config.json -> run_limits)."""
+    return CFG.get("run_limits", {}).get(RUN_MODE, {}).get(name)
+
+
 def minutes_used():
     return (time.time() - T0) / 60
 

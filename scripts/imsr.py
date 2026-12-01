@@ -183,11 +183,13 @@ def update(progress, max_minutes=3.0, max_days=40):
         elif not transient:
             progress["done"][key] = "none"   # no report that day (weekly reporting at low PL)
         d -= dt.timedelta(days=1)
+    finished = d < first
     if new:
         parsed = pd.concat([parsed, pd.DataFrame(new)], ignore_index=True).drop_duplicates("date", keep="last")
         parsed.sort_values("date").to_csv(PARSED, index=False)
         ok = sum(1 for r in new if r["ytd_acres"] is not None)
         log(f"IMSR: {len(new)} reports read ({ok} with SW year-to-date acres); {minutes_used() - start:.1f} min")
+    return finished
 
 
 def daily():

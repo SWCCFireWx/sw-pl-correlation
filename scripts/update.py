@@ -22,7 +22,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from common import dump_json, CFG, DATA, LAST_FULL_DAY, LOG, STORE, TODAY, http, load_progress, log, minutes_used, save_progress  # noqa: E402
+from common import dump_json, CFG, DATA, LAST_FULL_DAY, LOG, RUN_MODE, STORE, TODAY, http, limit, load_progress, log, minutes_used, save_progress  # noqa: E402
 import analyze  # noqa: E402
 import bestfit  # noqa: E402
 import breakpoints  # noqa: E402
@@ -189,9 +189,22 @@ def main():
     psa_gj = json.load(open(os.path.join(STORE, "sw_psas.geojson"))) if os.path.exists(os.path.join(STORE, "sw_psas.geojson")) else None
     save_progress(progress)
 
-    step("FEMS", lambda: fems.update(progress, stations)); save_progress(progress)  # noqa: E702
-    step("fires", lambda: fires.update(progress)); save_progress(progress)  # noqa: E702
-    step("IMSR", lambda: imsr.update(progress, CFG["imsr"]["max_minutes_per_run"], CFG["imsr"]["max_days_per_run"])); save_progress(progress)  # noqa: E702
+    log(f"Run mode: {RUN_MODE}")
+    done_fems = step("FEMS", lambda: fems.update(progress, stations)); save_progress(progress)  # noqa: E702
+    done_fires = step("fires", lambda: fires.update(progress)); save_progress(progress)  # noqa: E702
+    done_imsr = step("IMSR", lambda: imsr.update(progress, limit("imsr_minutes") or CFG["imsr"]["max_minutes_per_run"],
+                                                 limit("imsr_days") or CFG["imsr"]["max_days_per_run"])); save_progress(progress)  # noqa: E702
+    complete = bool(stations) and bool(done_fems) and bool(done_fires) and bool(done_imsr)
+    progress["notes"]["backfill_complete"] = complete
+    log(f"History backfill: {'complete' if complete else 'still filling'} "
+        f"(FEMS {'done' if done_fems else 'more to go'}, fires {'done' if done_fires else 'more to go'}, "
+        f"IMSR {'done' if done_imsr else 'more to go'}); {minutes_used():.1f} min so far")
+    save_progress(progress)
+    if RUN_MODE == "catchup":
+        hist_path = os.path.join(STORE, "run_log.json")
+        hist = (json.load(open(hist_path)) if os.path.exists(hist_path) else []) + LOG
+        json.dump(hist[-400:], open(hist_path, "w"), indent=0)
+        return   # history only; the 3 AM run rebuilds the site with everything gathered
     step("PL", update_pl)
     import_pl.main()
 
