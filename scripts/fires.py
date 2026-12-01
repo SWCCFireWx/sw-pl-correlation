@@ -11,7 +11,7 @@ import urllib.parse
 import numpy as np
 import pandas as pd
 
-from common import CFG, STORE, TODAY, http, log
+from common import CFG, LAST_FULL_DAY, STORE, TODAY, http, log
 
 FOLDER = os.path.join(STORE, "fires")
 
@@ -106,7 +106,7 @@ def daily(df, psa=None):
     out = pd.DataFrame({"fire_new_starts": g.size(), "fire_new_start_acres": g["acres"].sum(),
                         "fire_new_large_fires": g["acres"].apply(lambda s: int((s >= big).sum())),
                         "fire_lightning_starts": g["lightning"].sum(), "fire_human_starts": g["human"].sum()})
-    idx = pd.date_range(f"{CFG['start_year']}-01-01", pd.Timestamp(TODAY))
+    idx = pd.date_range(f"{CFG['start_year']}-01-01", pd.Timestamp(LAST_FULL_DAY))
     out = out.reindex(idx, fill_value=0)
     out.index.name = "date"
     return out

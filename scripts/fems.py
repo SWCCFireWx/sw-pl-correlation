@@ -16,7 +16,7 @@ import urllib.parse
 import numpy as np
 import pandas as pd
 
-from common import CFG, STORE, TODAY, http, log, minutes_used, save_progress
+from common import CFG, LAST_FULL_DAY, STORE, TODAY, http, log, minutes_used, save_progress
 
 ENDPOINTS = {"nfdr": ["download-nfdr-daily-summary/", "download-nfdr-dailysummary/"],
              "wx": ["download-wx-daily-summary/", "download-wx-dailysummary/"]}
@@ -171,7 +171,7 @@ def load_long(station_ids=None):
         if lst:
             d = pd.concat(lst, ignore_index=True)
             long = d if long is None else long.merge(d, on=["station", "date"], how="outer")
-    long = long[long["date"] >= pd.Timestamp(f"{CFG['start_year']}-01-01")]
+    long = long[(long["date"] >= pd.Timestamp(f"{CFG['start_year']}-01-01")) & (long["date"] <= pd.Timestamp(LAST_FULL_DAY))]
     if station_ids is not None:
         long = long[long["station"].isin(set(station_ids))]
     long = long.drop(columns=[c for c in long.columns if c.startswith("wx_") and ("direction" in c or "azimuth" in c)])

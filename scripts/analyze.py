@@ -23,7 +23,7 @@ import os
 import re
 import warnings
 
-from common import dump_json
+from common import LAST_FULL_DAY, dump_json
 
 import numpy as np
 import pandas as pd
@@ -146,7 +146,7 @@ def load(scope="SW"):
     if os.path.exists(p):
         parts.append(pd.read_csv(p, parse_dates=["date"]).set_index("date"))
     df = pd.concat(parts, axis=1).sort_index()
-    df = df[(df.index >= pd.Timestamp(f"{CFG['start_year']}-01-01")) & (df.index <= pd.Timestamp(dt.date.today()))]
+    df = df[(df.index >= pd.Timestamp(f"{CFG['start_year']}-01-01")) & (df.index <= pd.Timestamp(LAST_FULL_DAY))]
     return df
 
 

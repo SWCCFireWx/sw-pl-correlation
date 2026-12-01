@@ -12,7 +12,12 @@ STORE = os.environ.get("STORE_DIR", os.path.join(ROOT, "store"))
 DATA = os.path.join(ROOT, "docs", "data")
 PROGRESS = os.path.join(STORE, "progress.json")
 UA = {"User-Agent": "sw-pl-correlation (GitHub Actions research project)"}
-TODAY = dt.date.today()
+try:
+    from zoneinfo import ZoneInfo
+    TODAY = dt.datetime.now(ZoneInfo(CFG.get("timezone", "America/Denver"))).date()   # local (Mountain) date
+except Exception:  # noqa: BLE001
+    TODAY = dt.date.today()
+LAST_FULL_DAY = TODAY - dt.timedelta(days=1)   # the site shows complete days only
 T0 = time.time()
 LOG = []
 
