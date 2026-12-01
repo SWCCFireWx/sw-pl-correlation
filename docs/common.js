@@ -1,5 +1,5 @@
 // Shared helpers for all pages
-const PAGES = [["index.html", "Analysis"], ["explore.html", "Explore"], ["bestfit.html", "Best fit"], ["season.html", "Summer guide"], ["forecast.html", "PL forecast"], ["map.html", "Station map"], ["briefing.html", "Briefing"]];
+const PAGES = [["index.html", "Analysis"], ["explore.html", "Explore"], ["bestfit.html", "Best fit"], ["season.html", "Summer guide"], ["forecast.html", "PL forecast"], ["map.html", "Station map"], ["briefing.html", "Briefing"], ["status.html", "Data status"]];
 function navBar() {
   const here = location.pathname.split("/").pop() || "index.html";
   const n = document.createElement("nav");

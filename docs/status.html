@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data status – SW PL</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="common.js"></script>
+<style>
+  .hero { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .hero .big { font-size: 40px; font-weight: 650; line-height: 1; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-weight: 650; font-size: 13px; border: 1px solid var(--border); }
+  .pill.done { background: var(--series-1); color: #fff; border-color: var(--series-1); }
+  .srcs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+  .src .lbl { display: flex; justify-content: space-between; font-size: 14px; }
+  .src .lbl b { font-variant-numeric: tabular-nums; }
+  .track { height: 10px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .track span { display: block; height: 100%; background: var(--series-1); border-radius: 99px; }
+  .src .how { margin: 4px 0 0; }
+  #years td { white-space: nowrap; }
+  .cell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .mini { width: 70px; height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; }
+  .mini span { display: block; height: 100%; background: var(--series-1); }
+  .cell .v { width: 42px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .chartbox { position: relative; height: 240px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Data status: where the history backfill stands</h1>
+  <p class="sub">The site needs every day back to <span id="sy">2015</span> from four sources. Short catch-up runs fill it in, newest years first,
+    once an hour until it's done. The 3 AM daily run then keeps it current.</p>
+  <p class="note" id="meta"></p>
+</header>
+<main>
+  <section class="card">
+    <div class="hero"><span class="big" id="overall">–</span><span id="state"></span></div>
+    <p id="eta" style="margin:8px 0 0"></p>
+    <div class="srcs" id="srcs"></div>
+  </section>
+
+  <section class="card">
+    <h2>Progress over time</h2>
+    <p class="how">Overall percent loaded after each run. A steady climb means the hourly catch-up runs are working; a flat line means runs are failing or skipping, so check the Actions tab.</p>
+    <div class="chartbox"><canvas id="hist"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>By year</h2>
+    <p class="how">Share of each year loaded. FEMS columns are the share of stations with that year; IMSR is the share of days checked for a report (days with no report still count once checked).</p>
+    <div style="overflow-x:auto"><table id="years"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>How the updates run</h2>
+    <ul class="how" style="margin:0;padding-left:18px">
+      <li><b>Catch-up runs</b>, hourly at :30, only while history is missing. Each one fetches about 20 minutes of history, saves it and stops. They don't change the site's analysis.</li>
+      <li><b>Daily run</b>, 3 AM Mountain time. Adds yesterday's data, fetches a little more history, rebuilds every page and publishes.</li>
+      <li>This page reads the newest progress straight from the stored data, so it moves after every catch-up run. The analysis pages update at 3 AM.</li>
+      <li>Per-run limits are in <code>config.json</code> under <code>run_limits</code>.</li>
+    </ul>
+  </section>
+</main>
+<script>
+navBar();
+const Cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const NAMES = { nfdr: ['FEMS NFDRS', 'ERC, BI, fuel moistures and the other daily NFDRS values for every station'],
+                wx: ['FEMS weather', 'Daily temperature, humidity, VPD, wind and rain for every station'],
+                fires: ['Fire starts', 'Wildfire starts by year, from the national incident archive'],
+                imsr: ['IMSR reports', 'NICC daily reports: Southwest PL and daily acres burned'] };
+const ORDER = ['nfdr', 'wx', 'fires', 'imsr'];
+
+async function load() {
+  // newest copy: the stored data (updated every run) first, then the copy published with the site
+  const host = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
+  const cands = [];
+  if (host.endsWith('.github.io') && seg) cands.push(`https://raw.githubusercontent.com/${host.split('.')[0]}/${seg}/data/backfill.json?t=${Date.now()}`);
+  cands.push('data/backfill.json');
+  const got = (await Promise.all(cands.map(u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean);
+  if (!got.length) return null;
+  return got.sort((a, b) => (b.updated_utc || '').localeCompare(a.updated_utc || ''))[0];
+}
+
+function hrs(h) {
+  if (h == null) return null;
+  if (h < 1) return 'under an hour';
+  if (h < 36) return `about ${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`;
+  return `about ${Math.round(h / 24)} days`;
+}
+
+load().then(R => {
+  if (!R) { document.getElementById('overall').textContent = 'No progress yet'; document.getElementById('eta').innerHTML = '<span class="note">The first run after this page was added will fill this in.</span>'; return; }
+  document.getElementById('sy').textContent = R.start_year;
+  const when = new Date(R.updated_utc);
+  document.getElementById('meta').textContent = `Last run ${when.toLocaleString()} (${R.run_mode === 'catchup' ? 'catch-up' : 'daily'} run, ${fmt(R.run_minutes, 0)} min) · ${R.stations} stations`;
+  document.getElementById('overall').textContent = R.complete ? '100%' : fmt(R.overall_pct, 1) + '%';
+  document.getElementById('state').innerHTML = R.complete ? '<span class="pill done">✓ History complete</span>' : '<span class="pill">Still filling</span>';
+  const eta = hrs(R.eta_hours);
+  document.getElementById('eta').innerHTML = R.complete
+    ? 'Everything back to ' + R.start_year + ' is loaded. Catch-up runs now skip themselves; only the 3 AM run continues.'
+    : eta ? `At the pace of the last day's runs, the history should be complete in <b>${eta}</b>.`
+          : 'Time left will show once a few runs have finished.';
+  document.getElementById('srcs').innerHTML = ORDER.map(k => {
+    const v = R.complete ? 100 : R.pct[k];
+    return `<div class="src"><div class="lbl"><span>${NAMES[k][0]}</span><b>${fmt(v, 1)}%</b></div>
+      <div class="track" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${NAMES[k][0]}"><span style="width:${Math.min(100, v)}%"></span></div>
+      <p class="how">${NAMES[k][1]}</p></div>`;
+  }).join('');
+
+  const cell = f => { const p = Math.round(100 * f); return `<td class="num"><div class="cell"><div class="mini"><span style="width:${p}%"></span></div><span class="v">${p === 100 ? '✓' : p + '%'}</span></div></td>`; };
+  document.getElementById('years').innerHTML = '<tr><th>Year</th>' + ORDER.map(k => `<th class="num">${NAMES[k][0]}</th>`).join('') + '</tr>' +
+    [...R.years].reverse().map(y => `<tr><td>${y.year}</td>${ORDER.map(k => cell(y[k])).join('')}</tr>`).join('');
+
+  const H = R.history || [];
+  Chart.defaults.color = Cv('--text-secondary'); Chart.defaults.borderColor = Cv('--grid');
+  new Chart(document.getElementById('hist'), {
+    type: 'line',
+    data: { labels: H.map(h => new Date(h.utc).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric' })),
+            datasets: [{ label: 'Overall % loaded', data: H.map(h => h.overall), borderColor: Cv('--series-1'), backgroundColor: Cv('--series-1'), borderWidth: 2, pointRadius: H.length > 40 ? 0 : 3, pointHoverRadius: 5, tension: 0 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+               plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmt(c.parsed.y, 1)}% loaded (${H[c.dataIndex].mode === 'catchup' ? 'catch-up' : 'daily'} run)` } } },
+               scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } } } }
+  });
+});
+</script>
+</body>
+</html>

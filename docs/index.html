@@ -315,7 +315,7 @@ function initControls() {
   const st = (S && S.stations) || [];
   const nPsa = new Set(st.map(x => x.psa).filter(Boolean)).size;
   const stTxt = st.length ? `${st.length} RAWS stations in ${nPsa} Southwest PSAs` : 'stations not listed yet';
-  const bf = S && S.fems_backfill_pct != null ? ` · FEMS history ${S.fems_backfill_pct}% loaded` : '';
+  const bf = S && S.fems_backfill_pct != null ? ` · FEMS history ${S.fems_backfill_pct}% loaded (<a href="status.html">data status</a>)` : '';
   document.getElementById('status').innerHTML =
     `Updated ${upd.toLocaleString()} · ${stTxt}${bf} · PL ${span('pl')} · FEMS ${fems.length ? span(fems[0]) : 'not loaded yet'} · Fires ${fire ? span('fire_new_starts') : 'not loaded yet'}`;
   const byPsa = {};
@@ -326,8 +326,8 @@ function initControls() {
   document.getElementById('startTxt').textContent = A.config.start_year;
 
   const w = [];
-  if (!fems.length) w.push('FEMS values have not loaded yet. The backfill runs about 100 station-years per run, so give it an hour, or check the update log.');
-  else if (S && S.fems_backfill_pct < 100) w.push(`FEMS history is ${S.fems_backfill_pct}% loaded (newest years first). Results firm up as older years arrive; a full Southwest backfill takes roughly 10 hours.`);
+  if (!fems.length) w.push('FEMS values have not loaded yet. Short catch-up runs fill the history every hour; see <a href="status.html">Data status</a>.');
+  else if (S && S.fems_backfill_pct < 100) w.push(`FEMS history is ${S.fems_backfill_pct}% loaded (newest years first). Results firm up as older years arrive. <a href="status.html">Data status</a> shows the progress and time left.`);
   if (!fire) w.push('Fire starts have not loaded yet.');
   if (S && S.log) { const fails = S.log.filter(l => /failed|crashed/.test(l)); if (fails.length) w.push('Last run had ' + fails.length + ' failed request(s). See the <a href="data/status.json">update log</a>. Failed pieces retry automatically.'); }
   document.getElementById('warnings').innerHTML = w.map(t => `<div class="warn">${t}</div>`).join('');

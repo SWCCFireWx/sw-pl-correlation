@@ -69,6 +69,7 @@ function exploreLink(keys, lead) {
   return `explore.html?area=${area}&period=${per}&split=${split}&lead=${lead}&vars=${encodeURIComponent(vars)}`;
 }
 function card(k, b, winner) {
+  if (b && b.none) return `<section class="card"><div class="k">${k} values</div><p class="note">No ${k === 2 ? 'second' : 'third'} value improved the match on unseen years by at least 0.01 while carrying at least 10% of the score, so the smaller fit is the better choice.</p></section>`;
   if (!b) return `<section class="card"><div class="k">${k} value${k > 1 ? 's' : ''}</div><p class="note">Not enough data yet.</p></section>`;
   const tot = b.features.reduce((a, f) => a + Math.abs(f.weight), 0) || 1;
   const bp = (b.breakpoints || []).map(c => `<tr><td>PL ${c.from_pl} → ${c.to_pl}</td><td class="num">${k == 1 && c.cut_value != null ? (b.direction === 'lower' ? '≤ ' : '≥ ') + fmt(c.cut_value, 1) : 'score ≥ ' + fmt(c.cut, 2)}</td><td class="num">${Math.round(c.balanced_acc * 100)}%</td></tr>`).join('');
@@ -85,20 +86,21 @@ function card(k, b, winner) {
 function render() {
   const R = B.periods[P]; if (!R) return;
   const best = R.best || {}, ks = ['1', '2', '3'];
-  const score = k => best[k] ? best[k].cv_r : -1;
+  const has = k => best[k] && !best[k].none;
+  const score = k => has(k) ? best[k].cv_r : -1;
   // the winner is the smallest fit within 0.01 of the top score (simpler is better when it's a tie)
   const top = Math.max(...ks.map(score));
   const win = ks.find(k => score(k) >= top - 0.01);
   document.getElementById('cards').innerHTML = ks.map(k => card(+k, best[k], k === win)).join('');
-  const g2 = best['2'] && best['1'] ? best['2'].cv_r - best['1'].cv_r : null, g3 = best['3'] && best['2'] ? best['3'].cv_r - best['2'].cv_r : null;
+  const g2 = has('2') && has('1') ? best['2'].cv_r - best['1'].cv_r : null, g3 = has('3') && has('2') ? best['3'].cv_r - best['2'].cv_r : null;
   const say = (g, what) => g == null ? '' : g >= 0.01 ? `Adding ${what} raises the match by <b>${g.toFixed(2)}</b>.` : `Adding ${what} doesn't meaningfully help (${g >= 0 ? '+' : ''}${g.toFixed(2)}).`;
   document.getElementById('verdict').innerHTML = !best['1'] ? '<span class="note">Not enough data yet.</span>' :
     `<b>Best fit for ${B.scope === 'SW' ? 'the Southwest' : B.scope}, ${B.names[P]}:</b> ${win === '1' ? 'one value is enough' : win + ' values'} – ` +
-    `${best[win].features.map(nm).join(' + ')}, compared with the ${leadTxt(best[win].lead)}. ${say(g2, 'a 2nd value')} ${say(g3, 'a 3rd value')}`;
+    `${best[win].features.map(nm).join(' + ')}, compared with the ${leadTxt(best[win].lead)}. ${best['2'] && best['2'].none ? 'No 2nd value meaningfully helps.' : say(g2, 'a 2nd value')} ${best['3'] && best['3'].none && has('2') ? 'No 3rd value meaningfully helps.' : say(g3, 'a 3rd value')}`;
   // charts
-  document.getElementById('which').innerHTML = ks.filter(k => best[k]).map(k => `<button data-k="${k}" class="${k === K ? 'on' : ''}">${k} value${k > 1 ? 's' : ''}</button>`).join('');
+  document.getElementById('which').innerHTML = ks.filter(k => has(k)).map(k => `<button data-k="${k}" class="${k === K ? 'on' : ''}">${k} value${k > 1 ? 's' : ''}</button>`).join('');
   document.querySelectorAll('#which button').forEach(b => b.onclick = () => { K = b.dataset.k; render(); });
-  const b = best[K] || best[win]; if (!b) return;
+  const b = has(K) ? best[K] : best[win]; if (!b) return;
   const ser = b.series, jit = i => (((i * 9301 + 49297) % 233280) / 233280 - 0.5) * 0.5;
   const xlab = b.features.length === 1 ? nm(b.features[0]) + ' (scaled)' : 'Combined score';
   mk('scatter', { type: 'scatter', data: { datasets: [
