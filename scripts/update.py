@@ -26,6 +26,7 @@ from common import dump_json, CFG, DATA, LAST_FULL_DAY, LOG, RUN_MODE, STORE, TO
 import analyze  # noqa: E402
 import bestfit  # noqa: E402
 import breakpoints  # noqa: E402
+import export  # noqa: E402
 import fems  # noqa: E402
 import fires  # noqa: E402
 import forecast  # noqa: E402
@@ -106,6 +107,9 @@ def update_pl():
 
 
 # ---------------------------------------------------------------- build
+BUILT = {}   # pieces of the daily build reused by the export
+
+
 def build(stations, psa_gj, areas, excl, bp):
     ids_all = [s["station_id"] for s in stations]
     area_ids = [s["station_id"] for s in stations if s.get("in_area")]
@@ -132,6 +136,7 @@ def build(stations, psa_gj, areas, excl, bp):
             log(f"PSA averages: couldn't find ERC/BI columns in FEMS data ({[c for c in long.columns][:10]})")
 
     fire_df = fires.load(areas, excl)
+    BUILT["fires"] = fire_df
     if fire_df is not None:
         fsw = fires.daily(fire_df)
         fsw.to_csv(os.path.join(DATA, "fires_daily.csv"))
@@ -297,6 +302,7 @@ def main():
     save_progress(progress)
     step("best fit", lambda: bestfit.run(codes or [], progress, analyze))
     step("summer guide", lambda: season.run(analyze))
+    step("export", lambda: export.run(stations, BUILT.get("fires")))
     progress["notes"]["last_daily_run"] = TODAY.isoformat()
     save_progress(progress)
 

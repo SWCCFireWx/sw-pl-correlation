@@ -315,7 +315,7 @@ function initControls() {
   const st = (S && S.stations) || [];
   const nPsa = new Set(st.map(x => x.psa).filter(Boolean)).size;
   const stTxt = st.length ? `${st.length} RAWS stations in ${nPsa} Southwest PSAs` : 'stations not listed yet';
-  const bf = S && S.fems_backfill_pct != null ? ` · FEMS history ${S.fems_backfill_pct}% loaded (<a href="status.html">data status</a>)` : '';
+  const bf = S && S.fems_backfill_pct != null ? ` · FEMS history ${S.fems_backfill_pct}% loaded (<a href="status.html">data status &amp; download</a>)` : '';
   document.getElementById('status').innerHTML =
     `Updated ${upd.toLocaleString()} · ${stTxt}${bf} · PL ${span('pl')} · FEMS ${fems.length ? span(fems[0]) : 'not loaded yet'} · Fires ${fire ? span('fire_new_starts') : 'not loaded yet'}`;
   const byPsa = {};

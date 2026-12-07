@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Data status – SW PL</title>
+<title>Data & export – SW PL</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="common.js"></script>
@@ -23,6 +23,11 @@
   .mini span { display: block; height: 100%; background: var(--series-1); }
   .cell .v { width: 42px; text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
   .chartbox { position: relative; height: 240px; }
+  .dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 10px; }
+  .dl .opt { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .dl .opt h3 { margin: 0 0 4px; font-size: 15px; }
+  .dl a.btn { display: inline-block; margin-top: 8px; padding: 6px 14px; border-radius: 6px; background: var(--series-1); color: #fff; text-decoration: none; font-weight: 600; }
+  .dl ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--text-secondary); }
 </style>
 </head>
 <body>
@@ -37,6 +42,12 @@
     <div class="hero"><span class="big" id="overall">–</span><span id="state"></span></div>
     <p id="eta" style="margin:8px 0 0"></p>
     <div class="srcs" id="srcs"></div>
+  </section>
+
+  <section class="card" id="export">
+    <h2>Download the data</h2>
+    <p class="how" id="exMeta">Built each morning by the 3 AM run.</p>
+    <div class="dl" id="dl"></div>
   </section>
 
   <section class="card">
@@ -87,6 +98,25 @@ function hrs(h) {
   if (h < 36) return `about ${Math.round(h)} hour${Math.round(h) === 1 ? '' : 's'}`;
   return `about ${Math.round(h / 24)} days`;
 }
+
+const mb = b => b >= 1e6 ? fmt(b / 1e6, 1) + ' MB' : fmt(b / 1e3, 0) + ' KB';
+getJSON('data/export/export.json').then(E => {
+  const F = E.files.full, S = E.files.small, r = F.rows;
+  document.getElementById('exMeta').innerHTML = `Every day from <b>${E.start}</b> to <b>${E.end}</b>, built ${E.built}. ` +
+    (E.all_sources_from ? `All sources have data from <b>${E.all_sources_from}</b> on; the column <code>all_sources_present</code> marks those days.`
+                        : 'Not every source has data yet (see the progress above); the files fill in as the backfill finishes.') +
+    ' Both are zip files of CSVs that open in Excel. README.txt inside explains every column.';
+  document.getElementById('dl').innerHTML = `
+    <div class="opt"><h3>Full dataset</h3><div>${mb(F.bytes)} zip · much larger once unzipped</div>
+      <ul><li>southwest_daily.csv: ${fmt(r.southwest_daily)} days, SW PL and every Southwest value</li>
+          <li>psa_daily.csv: ${fmt(r.psa_daily)} rows, each PSA each day</li>
+          <li>stations_daily.csv: ${fmt(r.stations_daily)} rows, every station's FEMS and weather values each day</li>
+          <li>fires.csv: ${fmt(r.fires)} wildfire starts</li><li>stations.csv and README.txt</li></ul>
+      <a class="btn" href="data/export/${F.name}" download>Download full dataset (${mb(F.bytes)})</a></div>
+    <div class="opt"><h3>Southwest daily only</h3><div>${mb(S.bytes)} zip</div>
+      <ul><li>southwest_daily.csv: one row per day with the SW PL and every Southwest-wide value</li><li>README.txt</li></ul>
+      <a class="btn" href="data/export/${S.name}" download>Download Southwest daily (${mb(S.bytes)})</a></div>`;
+}).catch(() => { document.getElementById('dl').innerHTML = '<p class="note">The first download will be ready after the next daily run.</p>'; });
 
 load().then(R => {
   if (!R) { document.getElementById('overall').textContent = 'No progress yet'; document.getElementById('eta').innerHTML = '<span class="note">The first run after this page was added will fill this in.</span>'; return; }
