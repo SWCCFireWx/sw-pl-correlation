@@ -146,7 +146,7 @@ def run(sw, psa_tables, pl):
     cache = os.path.join(STORE, "forecast_backtest.json")
     old = json.load(open(cache)) if os.path.exists(cache) else {}
     do_bt = old.get("date") != TODAY.isoformat()
-    res = {"issued_utc": dt.datetime.utcnow().isoformat(timespec="minutes") + "Z",
+    res = {"issued_utc": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes") + "Z",
            "method": "Observed FEMS values + archive only (no weather forecasts)", "sw": None, "psa": {}}
     res["sw"] = forecast_scope(sw.join(pl, how="left"), SW_INPUTS, do_bt)
     for code, t in sorted(psa_tables.items()):

@@ -192,6 +192,7 @@ def backfill_report(progress, stations, complete):
     years = list(range(CFG["start_year"], TODAY.year + 1))
     last_full = TODAY - dt.timedelta(days=1)
     imsr_days = {k[5:] for k in done if k.startswith("imsr/")}
+    imsr_unavail = sum(1 for k, v in done.items() if k.startswith("imsr/") and v == "unavailable")
     try:
         imsr_days |= set(pd.read_csv(imsr.PARSED, dtype={"date": str})["date"].str[:10])
     except Exception:  # noqa: BLE001
@@ -215,14 +216,14 @@ def backfill_report(progress, stations, complete):
         rows.append(r)
     pct = {k: round(100 * a / b, 1) if b else 0 for k, (a, b) in tot.items()}
     overall = round(sum(pct.values()) / len(pct), 1)
-    now = dt.datetime.utcnow().isoformat(timespec="minutes") + "Z"
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes") + "Z"
     hist_path = os.path.join(STORE, "backfill_history.json")
     hist = json.load(open(hist_path)) if os.path.exists(hist_path) else []
     hist = (hist + [{"utc": now, "mode": RUN_MODE, "overall": overall, **pct}])[-500:]
     json.dump(hist, open(hist_path, "w"), indent=0)
     # pace: percentage points gained per hour over the last day of runs
     eta_hours = None
-    recent = [h for h in hist if h["utc"] >= (dt.datetime.utcnow() - dt.timedelta(hours=24)).isoformat(timespec="minutes")]
+    recent = [h for h in hist if h["utc"] >= (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None) - dt.timedelta(hours=24)).isoformat(timespec="minutes")]
     if not complete and len(recent) >= 2:
         t0 = dt.datetime.fromisoformat(recent[0]["utc"].rstrip("Z"))
         t1 = dt.datetime.fromisoformat(recent[-1]["utc"].rstrip("Z"))
@@ -231,7 +232,7 @@ def backfill_report(progress, stations, complete):
             eta_hours = round((100 - overall) / (gain / hours), 1)
     rep = {"updated_utc": now, "run_mode": RUN_MODE, "run_minutes": round(minutes_used(), 1), "complete": complete,
            "start_year": CFG["start_year"], "stations": len(ids), "overall_pct": overall, "pct": pct,
-           "eta_hours": eta_hours, "years": rows, "history": hist[-200:],
+           "eta_hours": eta_hours, "imsr_unavailable_days": imsr_unavail, "years": rows, "history": hist[-200:],
            "limits": CFG.get("run_limits", {}).get(RUN_MODE, {})}
     dump_json(rep, os.path.join(STORE, "backfill.json"), indent=0)
     dump_json(rep, os.path.join(DATA, "backfill.json"), indent=0)
@@ -289,7 +290,7 @@ def main():
     imsr_days = sum(1 for k in progress["done"] if k.startswith("imsr/"))
     total_days = (TODAY - dt.date(CFG["start_year"], 1, 1)).days
     dump_json({
-        "updated_utc": dt.datetime.utcnow().isoformat(timespec="minutes") + "Z",
+        "updated_utc": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes") + "Z",
         "stations": [{k: s.get(k) for k in ("station_id", "station_name", "state", "psa", "key", "in_area", "latitude", "longitude")} for s in stations],
         "fems_backfill_pct": round(100 * have / need, 1) if need else 0,
         "imsr_backfill_pct": round(100 * imsr_days / total_days, 1) if total_days else 0,

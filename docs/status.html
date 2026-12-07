@@ -134,7 +134,7 @@ load().then(R => {
     const v = R.complete ? 100 : R.pct[k];
     return `<div class="src"><div class="lbl"><span>${NAMES[k][0]}</span><b>${fmt(v, 1)}%</b></div>
       <div class="track" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${NAMES[k][0]}"><span style="width:${Math.min(100, v)}%"></span></div>
-      <p class="how">${NAMES[k][1]}</p></div>`;
+      <p class="how">${NAMES[k][1]}${k === 'imsr' && R.imsr_unavailable_days ? `. ${fmt(R.imsr_unavailable_days)} days couldn't be downloaded after 3 tries; they're retried weekly once the rest is done` : ''}</p></div>`;
   }).join('');
 
   const cell = f => { const p = Math.round(100 * f); return `<td class="num"><div class="cell"><div class="mini"><span style="width:${p}%"></span></div><span class="v">${p === 100 ? '✓' : p + '%'}</span></div></td>`; };

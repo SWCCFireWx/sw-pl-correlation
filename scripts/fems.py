@@ -145,7 +145,7 @@ def update(progress, stations):
                 try:
                     df = parse(fetch(kind, batch, dt.date(year, 1, 1), min(dt.date(year, 12, 31), TODAY)), kind, name2id)
                     merge(kind, year, df)
-                    stamp = dt.datetime.utcnow().isoformat(timespec="minutes")
+                    stamp = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes")
                     have = set(df["station"]) if len(df) else set()
                     for s in batch:
                         progress["done"][f"{kind}/{s}/{year}"] = stamp

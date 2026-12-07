@@ -27,7 +27,7 @@ for d in (STORE, DATA):
 
 def log(msg):
     print(msg, flush=True)
-    LOG.append(f"{dt.datetime.utcnow():%Y-%m-%d %H:%M}Z {msg}")
+    LOG.append(f"{dt.datetime.now(dt.timezone.utc).replace(tzinfo=None):%Y-%m-%d %H:%M}Z {msg}")
 
 
 RUN_MODE = os.environ.get("RUN_MODE", "daily")   # "daily" (full update) or "catchup" (history only)

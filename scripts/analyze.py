@@ -293,7 +293,7 @@ def run(scope="SW"):
                   "last": s.index.max().strftime("%Y-%m-%d") if len(s) else None, "days": int(len(s))}
     result = {
         "scope": scope,
-        "generated_utc": dt.datetime.utcnow().isoformat(timespec="minutes") + "Z",
+        "generated_utc": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes") + "Z",
         "config": {"lags": AC["lags_days"], "season_start": AC["season_start"], "season_end": AC["season_end"],
                    "splits": AC["monsoon_split_options"], "default_split": AC["default_monsoon_split"],
                    "fuel_models": CFG["fems"]["fuel_models"], "start_year": CFG["start_year"]},
@@ -323,7 +323,7 @@ def main(codes=(), progress=None):
     for code in (missing + stale)[:max(n, len(missing))]:
         try:
             run(code)
-            notes[f"analyzed_{code}"] = dt.datetime.utcnow().isoformat(timespec="minutes")
+            notes[f"analyzed_{code}"] = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes")
         except Exception as e:  # noqa: BLE001
             print(f"analysis {code} failed: {e}")
     # publish every PSA's latest results (kept in the store between runs)

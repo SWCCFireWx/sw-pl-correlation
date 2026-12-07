@@ -362,7 +362,7 @@ def run(analyze_mod):
     except Exception as e:  # noqa: BLE001
         log(f"Summer guide 'today vs past' failed: {str(e)[:150]}")
         today = None
-    res = {"generated": dt.datetime.utcnow().isoformat(timespec="minutes") + "Z", "window_days": WINDOW,
+    res = {"generated": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes") + "Z", "window_days": WINDOW,
            "season": [CFG["analysis"]["season_start"], CFG["analysis"]["season_end"]],
            "calendar": cal, "chance": chance, "years": table, "typical": typical, "steps": steps, "now": now, "today": today,
            "fems_from": df[[c for c in df.columns if c.startswith("fems_")]].dropna(how="all").index.min().strftime("%Y-%m-%d")

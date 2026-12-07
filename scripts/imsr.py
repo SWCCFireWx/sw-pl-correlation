@@ -153,10 +153,15 @@ def update(progress, max_minutes=3.0, max_days=40):
     except Exception as e:  # noqa: BLE001
         log(f"IMSR current report failed: {str(e)[:120]}")
     # 2) backfill, newest first
+    # A site that hangs or refuses (not a plain "not found") is skipped for the rest of the run after
+    # a few failures, so one slow server can't use up the whole run. A day that keeps failing across
+    # several runs is set aside as "unavailable" so the backfill keeps moving toward the start year.
     start = start_t = minutes_used()
     d = TODAY - dt.timedelta(days=1)
     first = dt.date(CFG["start_year"], 1, 1)
     tried = 0
+    fails = progress["notes"].setdefault("imsr_failures", {})
+    host_errs, dead, errs = {}, set(), {}
     while d >= first and tried < max_days and minutes_used() - start_t < max_minutes:
         key = f"imsr/{d.isoformat()}"
         if d.isoformat() in have or progress["done"].get(key):
@@ -165,14 +170,27 @@ def update(progress, max_minutes=3.0, max_days=40):
         tried += 1
         got, transient = None, False
         for url in candidate_urls(d):
+            host = url.split("/")[2]
+            if host in dead:
+                transient = True
+                continue
             try:
-                got = http_bytes(url, timeout=60)
+                got = http_bytes(url, timeout=25)
+                host_errs[host] = 0
                 if got[:4] == b"%PDF":
                     break
                 got = None
             except Exception as e:  # noqa: BLE001
-                if not ("404" in str(e) or "Not Found" in str(e) or "403" in str(e)):
-                    transient = True
+                msg = str(e)
+                if "404" in msg or "Not Found" in msg:
+                    host_errs[host] = 0
+                    continue
+                transient = True
+                host_errs[host] = host_errs.get(host, 0) + 1
+                errs[host] = msg[:120]
+                if host_errs[host] >= 3:
+                    dead.add(host)
+                    log(f"IMSR: {host} isn't answering ({msg[:120]}); skipping it for the rest of this run")
         if got:
             try:
                 new.append(parse(pdf_text(got), d))
@@ -180,10 +198,30 @@ def update(progress, max_minutes=3.0, max_days=40):
             except Exception as e:  # noqa: BLE001
                 log(f"IMSR {d} unreadable: {str(e)[:100]}")
                 progress["done"][key] = "unreadable"
+            fails.pop(d.isoformat(), None)
         elif not transient:
             progress["done"][key] = "none"   # no report that day (weekly reporting at low PL)
+            fails.pop(d.isoformat(), None)
+        else:
+            n = fails[d.isoformat()] = fails.get(d.isoformat(), 0) + 1
+            if n >= 3:
+                progress["done"][key] = "unavailable"   # failed in 3 runs: move on
+                fails.pop(d.isoformat(), None)
         d -= dt.timedelta(days=1)
-    finished = d < first
+    if errs:
+        log("IMSR connection problems this run: " + "; ".join(f"{h}: {m}" for h, m in errs.items()))
+    log(f"IMSR backfill: {tried} days tried, reached {d.isoformat()}")
+    finished = d < first and not fails   # reached the start year with nothing left to retry
+    if finished:   # once a week, give days that were unavailable another try
+        last = progress["notes"].get("imsr_retry", "")
+        if last < (TODAY - dt.timedelta(days=7)).isoformat():
+            redo = [k for k, v in progress["done"].items() if k.startswith("imsr/") and v == "unavailable"]
+            for k in redo:
+                del progress["done"][k]
+            progress["notes"]["imsr_retry"] = TODAY.isoformat()
+            if redo:
+                log(f"IMSR: {len(redo)} unavailable days will be tried again")
+                finished = False
     if new:
         parsed = pd.concat([parsed, pd.DataFrame(new)], ignore_index=True).drop_duplicates("date", keep="last")
         parsed.sort_values("date").to_csv(PARSED, index=False)

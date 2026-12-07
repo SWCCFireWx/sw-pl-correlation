@@ -111,7 +111,7 @@ def search(df, scope):
             feats[(c, t)] = s
     F = pd.DataFrame({f"{c}|{t}": s for (c, t), s in feats.items()})
     years = df.index.year.to_numpy()
-    out = {"format": FORMAT, "scope": scope, "generated": dt.datetime.utcnow().isoformat(timespec="minutes") + "Z", "periods": {}}
+    out = {"format": FORMAT, "scope": scope, "generated": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes") + "Z", "periods": {}}
     for pname, pmask in period_masks(df.index).items():
         pmask = np.asarray(pmask)
         res = {"single": [], "best": {}}
