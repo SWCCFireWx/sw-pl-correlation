@@ -1,0 +1,1048 @@
+{
+"updated_utc": "2026-12-26T09:02Z",
+"run_mode": "catchup",
+"run_minutes": 6.0,
+"complete": false,
+"start_year": 2015,
+"stations": 128,
+"overall_pct": 95.3,
+"pct": {
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 81.3
+},
+"eta_hours": 64.8,
+"imsr_unavailable_days": 520,
+"years": [
+{
+"year": 2015,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 0.436
+},
+{
+"year": 2016,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 0.492
+},
+{
+"year": 2017,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 0.578
+},
+{
+"year": 2018,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 0.589
+},
+{
+"year": 2019,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 0.663
+},
+{
+"year": 2020,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+},
+{
+"year": 2021,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+},
+{
+"year": 2022,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+},
+{
+"year": 2023,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+},
+{
+"year": 2024,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+},
+{
+"year": 2025,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+},
+{
+"year": 2026,
+"nfdr": 1.0,
+"wx": 1.0,
+"fires": 1,
+"imsr": 1.0
+}
+],
+"history": [
+{
+"utc": "2026-12-01T16:32Z",
+"mode": "daily",
+"overall": 80.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 22.1
+},
+{
+"utc": "2026-12-01T17:10Z",
+"mode": "daily",
+"overall": 80.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 23.0
+},
+{
+"utc": "2026-12-01T21:08Z",
+"mode": "daily",
+"overall": 81.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 23.9
+},
+{
+"utc": "2026-12-02T13:20Z",
+"mode": "daily",
+"overall": 81.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 24.7
+},
+{
+"utc": "2026-12-03T10:53Z",
+"mode": "daily",
+"overall": 81.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 25.5
+},
+{
+"utc": "2026-12-03T12:29Z",
+"mode": "catchup",
+"overall": 81.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 26.8
+},
+{
+"utc": "2026-12-03T16:08Z",
+"mode": "catchup",
+"overall": 82.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 27.9
+},
+{
+"utc": "2026-12-04T09:05Z",
+"mode": "catchup",
+"overall": 82.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 29.3
+},
+{
+"utc": "2026-12-04T17:34Z",
+"mode": "daily",
+"overall": 83.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 31.8
+},
+{
+"utc": "2026-12-04T18:23Z",
+"mode": "catchup",
+"overall": 83.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 33.7
+},
+{
+"utc": "2026-12-04T18:56Z",
+"mode": "catchup",
+"overall": 83.9,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 35.5
+},
+{
+"utc": "2026-12-05T01:22Z",
+"mode": "catchup",
+"overall": 84.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 36.9
+},
+{
+"utc": "2026-12-05T09:46Z",
+"mode": "catchup",
+"overall": 84.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 37.7
+},
+{
+"utc": "2026-12-05T17:40Z",
+"mode": "daily",
+"overall": 84.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 37.7
+},
+{
+"utc": "2026-12-05T18:47Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-05T18:59Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-06T01:11Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-06T09:24Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-06T17:35Z",
+"mode": "daily",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-06T18:11Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-06T18:39Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-07T00:37Z",
+"mode": "catchup",
+"overall": 84.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.2
+},
+{
+"utc": "2026-12-07T10:29Z",
+"mode": "daily",
+"overall": 84.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.3
+},
+{
+"utc": "2026-12-07T19:04Z",
+"mode": "daily",
+"overall": 84.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.3
+},
+{
+"utc": "2026-12-07T19:14Z",
+"mode": "daily",
+"overall": 84.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.3
+},
+{
+"utc": "2026-12-07T20:09Z",
+"mode": "daily",
+"overall": 84.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.3
+},
+{
+"utc": "2026-12-07T20:20Z",
+"mode": "daily",
+"overall": 84.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 38.3
+},
+{
+"utc": "2026-12-07T22:18Z",
+"mode": "catchup",
+"overall": 85.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 41.0
+},
+{
+"utc": "2026-12-07T23:47Z",
+"mode": "catchup",
+"overall": 85.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 41.8
+},
+{
+"utc": "2026-12-08T00:05Z",
+"mode": "catchup",
+"overall": 86.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 44.2
+},
+{
+"utc": "2026-12-08T11:15Z",
+"mode": "daily",
+"overall": 86.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 46.0
+},
+{
+"utc": "2026-12-08T21:05Z",
+"mode": "catchup",
+"overall": 86.9,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 47.5
+},
+{
+"utc": "2026-12-08T21:56Z",
+"mode": "catchup",
+"overall": 87.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 48.2
+},
+{
+"utc": "2026-12-08T22:41Z",
+"mode": "catchup",
+"overall": 87.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 50.9
+},
+{
+"utc": "2026-12-09T07:58Z",
+"mode": "catchup",
+"overall": 88.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 54.0
+},
+{
+"utc": "2026-12-09T23:46Z",
+"mode": "daily",
+"overall": 88.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 55.4
+},
+{
+"utc": "2026-12-10T00:01Z",
+"mode": "catchup",
+"overall": 88.9,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 55.7
+},
+{
+"utc": "2026-12-10T00:45Z",
+"mode": "catchup",
+"overall": 89.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 57.9
+},
+{
+"utc": "2026-12-10T14:51Z",
+"mode": "daily",
+"overall": 90.1,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 60.3
+},
+{
+"utc": "2026-12-11T02:13Z",
+"mode": "catchup",
+"overall": 90.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 62.1
+},
+{
+"utc": "2026-12-11T03:14Z",
+"mode": "catchup",
+"overall": 90.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 63.4
+},
+{
+"utc": "2026-12-11T07:51Z",
+"mode": "catchup",
+"overall": 91.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 63.8
+},
+{
+"utc": "2026-12-12T01:54Z",
+"mode": "daily",
+"overall": 91.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 66.6
+},
+{
+"utc": "2026-12-12T02:09Z",
+"mode": "catchup",
+"overall": 92.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 68.2
+},
+{
+"utc": "2026-12-12T03:13Z",
+"mode": "catchup",
+"overall": 92.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 70.9
+},
+{
+"utc": "2026-12-12T17:18Z",
+"mode": "daily",
+"overall": 93.1,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 72.5
+},
+{
+"utc": "2026-12-13T00:47Z",
+"mode": "catchup",
+"overall": 93.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 74.0
+},
+{
+"utc": "2026-12-13T02:00Z",
+"mode": "catchup",
+"overall": 93.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 75.4
+},
+{
+"utc": "2026-12-13T07:08Z",
+"mode": "catchup",
+"overall": 94.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 79.3
+},
+{
+"utc": "2026-12-13T23:05Z",
+"mode": "daily",
+"overall": 95.1,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 80.4
+},
+{
+"utc": "2026-12-14T00:21Z",
+"mode": "catchup",
+"overall": 95.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 81.0
+},
+{
+"utc": "2026-12-14T01:46Z",
+"mode": "catchup",
+"overall": 95.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 83.0
+},
+{
+"utc": "2026-12-14T11:04Z",
+"mode": "daily",
+"overall": 96.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 84.6
+},
+{
+"utc": "2026-12-15T05:53Z",
+"mode": "catchup",
+"overall": 97.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 87.9
+},
+{
+"utc": "2026-12-15T07:33Z",
+"mode": "catchup",
+"overall": 97.1,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 88.4
+},
+{
+"utc": "2026-12-15T08:59Z",
+"mode": "catchup",
+"overall": 97.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 88.9
+},
+{
+"utc": "2026-12-16T04:02Z",
+"mode": "daily",
+"overall": 97.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 91.3
+},
+{
+"utc": "2026-12-16T04:36Z",
+"mode": "catchup",
+"overall": 98.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 92.6
+},
+{
+"utc": "2026-12-16T04:41Z",
+"mode": "catchup",
+"overall": 98.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 93.9
+},
+{
+"utc": "2026-12-16T15:43Z",
+"mode": "daily",
+"overall": 98.9,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 95.7
+},
+{
+"utc": "2026-12-16T19:17Z",
+"mode": "catchup",
+"overall": 99.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 97.0
+},
+{
+"utc": "2026-12-16T19:53Z",
+"mode": "catchup",
+"overall": 99.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 97.6
+},
+{
+"utc": "2026-12-16T23:17Z",
+"mode": "catchup",
+"overall": 99.9,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 99.7
+},
+{
+"utc": "2026-12-17T03:27Z",
+"mode": "catchup",
+"overall": 92.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 69.3
+},
+{
+"utc": "2026-12-17T10:31Z",
+"mode": "daily",
+"overall": 92.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 69.3
+},
+{
+"utc": "2026-12-17T15:33Z",
+"mode": "catchup",
+"overall": 92.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 69.3
+},
+{
+"utc": "2026-12-17T16:23Z",
+"mode": "catchup",
+"overall": 92.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 71.3
+},
+{
+"utc": "2026-12-17T16:54Z",
+"mode": "catchup",
+"overall": 93.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 73.9
+},
+{
+"utc": "2026-12-17T21:33Z",
+"mode": "catchup",
+"overall": 93.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 73.9
+},
+{
+"utc": "2026-12-18T01:02Z",
+"mode": "catchup",
+"overall": 94.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 75.8
+},
+{
+"utc": "2026-12-18T07:08Z",
+"mode": "catchup",
+"overall": 94.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 77.9
+},
+{
+"utc": "2026-12-18T14:23Z",
+"mode": "daily",
+"overall": 94.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 78.5
+},
+{
+"utc": "2026-12-18T15:33Z",
+"mode": "catchup",
+"overall": 94.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 78.7
+},
+{
+"utc": "2026-12-18T16:12Z",
+"mode": "catchup",
+"overall": 95.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 80.6
+},
+{
+"utc": "2026-12-18T19:17Z",
+"mode": "catchup",
+"overall": 95.6,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 82.5
+},
+{
+"utc": "2026-12-18T23:05Z",
+"mode": "catchup",
+"overall": 95.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 83.2
+},
+{
+"utc": "2026-12-19T02:36Z",
+"mode": "catchup",
+"overall": 96.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 85.2
+},
+{
+"utc": "2026-12-19T08:36Z",
+"mode": "catchup",
+"overall": 96.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 86.7
+},
+{
+"utc": "2026-12-19T14:39Z",
+"mode": "daily",
+"overall": 96.8,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 87.2
+},
+{
+"utc": "2026-12-19T14:59Z",
+"mode": "catchup",
+"overall": 97.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 89.1
+},
+{
+"utc": "2026-12-19T15:30Z",
+"mode": "catchup",
+"overall": 97.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 89.5
+},
+{
+"utc": "2026-12-19T19:20Z",
+"mode": "catchup",
+"overall": 98.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 91.8
+},
+{
+"utc": "2026-12-19T22:34Z",
+"mode": "catchup",
+"overall": 98.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 93.5
+},
+{
+"utc": "2026-12-20T01:28Z",
+"mode": "catchup",
+"overall": 98.4,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 93.7
+},
+{
+"utc": "2026-12-20T07:03Z",
+"mode": "catchup",
+"overall": 99.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 96.0
+},
+{
+"utc": "2026-12-20T13:46Z",
+"mode": "daily",
+"overall": 99.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 97.8
+},
+{
+"utc": "2026-12-20T14:58Z",
+"mode": "catchup",
+"overall": 99.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 98.1
+},
+{
+"utc": "2026-12-20T15:38Z",
+"mode": "catchup",
+"overall": 99.7,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 98.8
+},
+{
+"utc": "2026-12-20T18:45Z",
+"mode": "catchup",
+"overall": 100.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 100.0
+},
+{
+"utc": "2026-12-21T18:19Z",
+"mode": "daily",
+"overall": 100.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 100.0
+},
+{
+"utc": "2026-12-22T17:09Z",
+"mode": "daily",
+"overall": 100.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 100.0
+},
+{
+"utc": "2026-12-23T10:43Z",
+"mode": "daily",
+"overall": 100.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 100.0
+},
+{
+"utc": "2026-12-24T11:53Z",
+"mode": "daily",
+"overall": 92.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 69.4
+},
+{
+"utc": "2026-12-24T16:05Z",
+"mode": "catchup",
+"overall": 92.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 69.4
+},
+{
+"utc": "2026-12-24T17:12Z",
+"mode": "catchup",
+"overall": 92.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 69.4
+},
+{
+"utc": "2026-12-24T19:14Z",
+"mode": "catchup",
+"overall": 93.1,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 72.5
+},
+{
+"utc": "2026-12-24T23:47Z",
+"mode": "catchup",
+"overall": 93.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 73.3
+},
+{
+"utc": "2026-12-25T06:55Z",
+"mode": "catchup",
+"overall": 93.5,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 74.0
+},
+{
+"utc": "2026-12-25T15:07Z",
+"mode": "daily",
+"overall": 94.0,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 76.1
+},
+{
+"utc": "2026-12-25T16:08Z",
+"mode": "catchup",
+"overall": 94.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 76.7
+},
+{
+"utc": "2026-12-25T17:13Z",
+"mode": "catchup",
+"overall": 94.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 77.1
+},
+{
+"utc": "2026-12-25T20:53Z",
+"mode": "catchup",
+"overall": 95.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 80.6
+},
+{
+"utc": "2026-12-26T01:37Z",
+"mode": "catchup",
+"overall": 95.2,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 80.7
+},
+{
+"utc": "2026-12-26T09:02Z",
+"mode": "catchup",
+"overall": 95.3,
+"nfdr": 100.0,
+"wx": 100.0,
+"fires": 100.0,
+"imsr": 81.3
+}
+],
+"limits": {
+"fems_minutes": 12,
+"fems_requests": 80,
+"imsr_minutes": 6,
+"imsr_days": 200,
+"fire_years": 2
+}
+}
